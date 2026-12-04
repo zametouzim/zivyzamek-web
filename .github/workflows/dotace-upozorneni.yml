@@ -15,24 +15,26 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
       - name: Poslat e-mail
         env:
           SMTP_HESLO: ${{ secrets.SMTP_HESLO }}
           ODESILATEL: newsletter@zivyzamektouzim.cz
           PRIJEMCE: zivyzamektouzim@email.cz
-          ZMENA: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          REPO: ${{ github.server_url }}/${{ github.repository }}
         run: |
           if [ -z "$SMTP_HESLO" ]; then echo "Chybí SMTP_HESLO, e-mail se neposílá."; exit 0; fi
-          git log -1 --format=%B > zprava.txt
+          # poslední změna stránky dotace/ (při ručním spuštění to nemusí být poslední commit)
+          git log -1 --format=%B -- dotace/ > zprava.txt
+          export ZMENA="$REPO/commit/$(git log -1 --format=%H -- dotace/)"
           python3 - <<'PY'
           import os, smtplib, ssl
           from email.message import EmailMessage
           popis = open('zprava.txt', encoding='utf-8').read().strip()
-          radky = [r for r in popis.splitlines() if not r.startswith(('Co-Authored-By', 'Claude-Session', '🤖', 'https://claude.ai'))]
+          radky = [r for r in popis.splitlines() if not r.lower().startswith(('co-authored-by', 'claude-session', '🤖', 'https://claude.ai'))]
           popis = '\n'.join(radky).strip()
           m = EmailMessage()
-          m['Subject'] = 'Dotační kalendář: ' + (popis.splitlines()[0] if popis else 'změna')
+          m['Subject'] = 'Dotační kalendář: ' + ((popis.splitlines()[0] if popis else 'změna').removeprefix('Dotace: '))
           m['From'] = 'Dotace Živý zámek <' + os.environ['ODESILATEL'] + '>'
           m['To'] = os.environ['PRIJEMCE']
           m.set_content(
