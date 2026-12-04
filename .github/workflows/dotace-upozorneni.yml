@@ -1,0 +1,48 @@
+# Upozornění e-mailem: při každé změně dotačního kalendáře (dotace/) pošle krátký e-mail na zivyzamektouzim@email.cz.
+# Odesílá z newsletter@zivyzamektouzim.cz přes SMTP Seznamu. Heslo je v tajném údaji repozitáře SMTP_HESLO;
+# dokud tam není, krok se jen přeskočí (nic nespadne).
+name: Upozornění na změnu dotací
+on:
+  push:
+    branches: [main]
+    paths: ['dotace/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  email:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Poslat e-mail
+        env:
+          SMTP_HESLO: ${{ secrets.SMTP_HESLO }}
+          ODESILATEL: newsletter@zivyzamektouzim.cz
+          PRIJEMCE: zivyzamektouzim@email.cz
+          ZMENA: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          if [ -z "$SMTP_HESLO" ]; then echo "Chybí SMTP_HESLO, e-mail se neposílá."; exit 0; fi
+          git log -1 --format=%B > zprava.txt
+          python3 - <<'PY'
+          import os, smtplib, ssl
+          from email.message import EmailMessage
+          popis = open('zprava.txt', encoding='utf-8').read().strip()
+          radky = [r for r in popis.splitlines() if not r.startswith(('Co-Authored-By', 'Claude-Session', '🤖', 'https://claude.ai'))]
+          popis = '\n'.join(radky).strip()
+          m = EmailMessage()
+          m['Subject'] = 'Dotační kalendář: ' + (popis.splitlines()[0] if popis else 'změna')
+          m['From'] = 'Dotace Živý zámek <' + os.environ['ODESILATEL'] + '>'
+          m['To'] = os.environ['PRIJEMCE']
+          m.set_content(
+              'Dobrý den,\n\nv dotačním kalendáři spolku proběhla změna.\n\n'
+              + popis + '\n\n'
+              + 'Kalendář: https://www.zivyzamektouzim.cz/dotace/\n'
+              + 'Co přesně se změnilo: ' + os.environ['ZMENA'] + '\n\n'
+              + 'Tento e-mail se posílá automaticky při každé změně kalendáře.\n')
+          with smtplib.SMTP_SSL('smtp.seznam.cz', 465, context=ssl.create_default_context()) as s:
+              s.login(os.environ['ODESILATEL'], os.environ['SMTP_HESLO'])
+              s.send_message(m)
+          print('E-mail odeslán.')
+          PY
