@@ -1522,11 +1522,13 @@ function cas(w){var g=esc(w).split(/\s*[,;]\s*/).filter(Boolean).map(function(x)
       if(bad.length){bad.forEach(function(i){i.classList.add('bad');i.setAttribute('aria-invalid','true')});bad[0].focus();
         say(noContact&&bad.length===2?T('Vyplňte prosím e-mail nebo telefon.'):T('Doplňte prosím zvýrazněná políčka.'),'err');return;}
       // ochrana proti spamu: odkazy na cizí weby, vymyšlené telefony, robot (skryté pole, příliš rychlé odeslání)
+      // zachycený pokus se i tak pošle, ale s [SPAM …] v předmětu, aby šel ve schránce odfiltrovat do složky
+      function zaloguj(duvod){var d=new URLSearchParams(new FormData(f));d.set('jmeno','[SPAM '+duvod+'] '+el.jmeno.value);d.delete('web');fetch('https://script.google.com/macros/s/AKfycbyf0zsd2U9nBkcjAu9lCKYd_RT9Q4b9xGOxhM3X4wdejQWT5quZVeGWVzdAooIcwE6gPA/exec',{method:'POST',body:d}).catch(function(){});}
       var zp=el.zprava.value, cizi=zp.replace(/[^\s@]+@[^\s@]+/g,'').match(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|info|biz|co|me|app|xyz|top|online|site|store|shop|ru|pro|ai)\b/gi);
-      if(cizi){el.zprava.classList.add('bad');el.zprava.setAttribute('aria-invalid','true');el.zprava.focus();say(T('Zprávu s odkazem na jiný web nelze odeslat. Odkaz prosím vynechejte.'),'err');return;}
+      if(cizi){zaloguj('odkaz');el.zprava.classList.add('bad');el.zprava.setAttribute('aria-invalid','true');el.zprava.focus();say(T('Zprávu s odkazem na jiný web nelze odeslat. Odkaz prosím vynechejte.'),'err');return;}
       var cis=tel.replace(/\D/g,'');
-      if(tel&&(/^(\d)\1+$/.test(cis)||/^1?0{7,}$/.test(cis.replace(/^420/,''))||/^(0123456789|123456789|987654321)/.test(cis))){el.telefon.classList.add('bad');el.telefon.setAttribute('aria-invalid','true');el.telefon.focus();say(T('Doplňte prosím zvýrazněná políčka.'),'err');return;}
-      if(el.web.value||!otevreno||Date.now()-otevreno<4000){f.reset();say(T('Děkujeme, zpráva odešla. Ozveme se co nejdřív.'),'ok');return;}
+      if(tel&&(/^(\d)\1+$/.test(cis)||/^1?0{7,}$/.test(cis.replace(/^420/,''))||/^(0123456789|123456789|987654321)/.test(cis))){zaloguj('telefon');el.telefon.classList.add('bad');el.telefon.setAttribute('aria-invalid','true');el.telefon.focus();say(T('Doplňte prosím zvýrazněná políčka.'),'err');return;}
+      if(el.web.value||!otevreno||Date.now()-otevreno<4000){zaloguj(el.web.value?'robot':'rychle');f.reset();say(T('Děkujeme, zpráva odešla. Ozveme se co nejdřív.'),'ok');return;}
       var b=f.querySelector('button');b.disabled=true;say(T('Odesílám…'));
       fetch('https://script.google.com/macros/s/AKfycbyf0zsd2U9nBkcjAu9lCKYd_RT9Q4b9xGOxhM3X4wdejQWT5quZVeGWVzdAooIcwE6gPA/exec',{method:'POST',body:new URLSearchParams(new FormData(f))}).then(function(r){return r.json()}).then(function(d){
         if(!d.ok)throw 0;f.reset();say(T('Děkujeme, zpráva odešla. Ozveme se co nejdřív.'),'ok');
