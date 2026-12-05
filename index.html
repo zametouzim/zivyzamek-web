@@ -1166,7 +1166,7 @@ sup.zc{font-size:.68em;line-height:0;margin-left:1px}sup.zc a{color:var(--accent
 <div class="copy" role="region" aria-label="Autorská práva"><div class="wrap">© <span id="cy">2026</span> Živý zámek Toužim z.&nbsp;s. · Web vytvořil Michal Nedvídek</div></div>
 
 <div class="lb" id="lb" hidden><img alt=""><button class="x" aria-label="Zavřít">×</button><button class="pv" aria-label="Předchozí">‹</button><button class="nx" aria-label="Další">›</button></div>
-<script src="data/i18n.js?v=13dca966"></script>
+<script src="data/i18n.js?v=98965454"></script>
 <script src="data/akce.js?v=109c7675"></script>
 <script src="data/web.js?v=c46b33a4"></script>
 <script>
@@ -1504,7 +1504,8 @@ function cas(w){var g=esc(w).split(/\s*[,;]\s*/).filter(Boolean).map(function(x)
     var f=document.getElementById('askForm'), msg=document.getElementById('askMsg');
     if(!f)return;
     var card=document.getElementById('dotaz'), ob=document.getElementById('askOpen');
-    function openForm(){f.hidden=false;card.classList.add('open');ob.setAttribute('aria-expanded','true');}
+    var otevreno=0;
+    function openForm(){if(!otevreno)otevreno=Date.now();f.hidden=false;card.classList.add('open');ob.setAttribute('aria-expanded','true');}
     ob.addEventListener('click',function(){openForm();f.elements.jmeno.focus();});
     window.addEventListener('hashchange',function(){if(location.hash==='#dotaz')openForm();});
     if(location.hash==='#dotaz')openForm();
@@ -1520,6 +1521,12 @@ function cas(w){var g=esc(w).split(/\s*[,;]\s*/).filter(Boolean).map(function(x)
       if(!el.zprava.value.trim())bad.push(el.zprava);
       if(bad.length){bad.forEach(function(i){i.classList.add('bad');i.setAttribute('aria-invalid','true')});bad[0].focus();
         say(noContact&&bad.length===2?T('Vyplňte prosím e-mail nebo telefon.'):T('Doplňte prosím zvýrazněná políčka.'),'err');return;}
+      // ochrana proti spamu: odkazy na cizí weby, vymyšlené telefony, robot (skryté pole, příliš rychlé odeslání)
+      var zp=el.zprava.value, cizi=zp.replace(/[^\s@]+@[^\s@]+/g,'').match(/https?:\/\/|www\.|\b[a-z0-9-]+\.(com|net|org|io|info|biz|co|me|app|xyz|top|online|site|store|shop|ru|pro|ai)\b/gi);
+      if(cizi){el.zprava.classList.add('bad');el.zprava.setAttribute('aria-invalid','true');el.zprava.focus();say(T('Zprávu s odkazem na jiný web nelze odeslat. Odkaz prosím vynechejte.'),'err');return;}
+      var cis=tel.replace(/\D/g,'');
+      if(tel&&(/^(\d)\1+$/.test(cis)||/^1?0{7,}$/.test(cis.replace(/^420/,''))||/^(0123456789|123456789|987654321)/.test(cis))){el.telefon.classList.add('bad');el.telefon.setAttribute('aria-invalid','true');el.telefon.focus();say(T('Doplňte prosím zvýrazněná políčka.'),'err');return;}
+      if(el.web.value||!otevreno||Date.now()-otevreno<4000){f.reset();say(T('Děkujeme, zpráva odešla. Ozveme se co nejdřív.'),'ok');return;}
       var b=f.querySelector('button');b.disabled=true;say(T('Odesílám…'));
       fetch('https://script.google.com/macros/s/AKfycbyf0zsd2U9nBkcjAu9lCKYd_RT9Q4b9xGOxhM3X4wdejQWT5quZVeGWVzdAooIcwE6gPA/exec',{method:'POST',body:new URLSearchParams(new FormData(f))}).then(function(r){return r.json()}).then(function(d){
         if(!d.ok)throw 0;f.reset();say(T('Děkujeme, zpráva odešla. Ozveme se co nejdřív.'),'ok');
