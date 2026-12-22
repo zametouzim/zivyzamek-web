@@ -354,9 +354,12 @@ def main():
         for l in LANGS:
             web_l[l][k] = localized(cs, loc.get(l, {}))
     web['partneri'] = web['partneri'].get('partneri', [])
+    web['pozdrav'] = uvod.get('pozdrav') or {}  # sváteční přání na úvodu (PF apod.)
     for l in LANGS:
         web_l[l]['partneri'] = web_l[l]['partneri'].get('partneri', [])
         web_l[l]['hero'] = localized(uvod, uvod_l.get(l, {})).get('hero', [])
+        if uvod.get('pozdrav'):
+            web_l[l]['pozdrav'] = localized(uvod['pozdrav'], uvod_l.get(l, {}).get('pozdrav') or {})
     web['stranky'] = stranky()
     for l in LANGS:
         web_l[l]['stranky'] = [stranka_l(o, o['_tr'].get(l, {})) for o in web['stranky']]
