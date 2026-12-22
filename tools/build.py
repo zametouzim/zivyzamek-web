@@ -442,11 +442,14 @@ def demo():
             d = sf.get('default') or {}
             c['sortable_fields'] = [dict({'field': f}, **({'default_sort': 'desc' if d.get('direction', '').lower() == 'descending' else 'asc'} if f == d.get('field') else {}))
                                     for f in sf['fields']]
-    # Sveltia: required ["cs"] = povinné jen česky; Decap zná jen true/false
+    # Sveltia: required ["cs"] = povinné jen česky; Decap zná jen true/false (a i18n „duplicate“ jen u jednoduchých polí)
     def povinne(v):
         if isinstance(v, dict):
             if isinstance(v.get('required'), list):
                 v['required'] = True
+            # Decap u seznamu/objektu (pole s vnořenými fields/types) přijme i18n jen true/false
+            if v.get('i18n') == 'duplicate' and ('fields' in v or 'types' in v):
+                v['i18n'] = False
             for x in v.values():
                 povinne(x)
         elif isinstance(v, list):

@@ -674,7 +674,7 @@
        "collapsed": true,
        "required": false,
        "i18n": true,
-       "hint": "Pás s obrázkem a krátkým textem pod hlavní fotkou úvodní stránky. Ukáže se jen od data „Zobrazit od“ do „Zobrazit do“ (včetně) a pak sám zmizí. Příští rok stačí vyměnit obrázek, přepsat texty a data. Obrázek nejlépe na šířku, např. 1754 × 1240 px.",
+       "hint": "Pás s obrázkem a krátkým textem úplně nahoře na úvodní stránce, hned pod menu. Ukáže se jen od data „Zobrazit od“ do „Zobrazit do“ (včetně) a pak sám zmizí. Příští rok stačí vyměnit obrázek, přepsat texty a data. Obrázek nejlépe na šířku, např. 1754 × 1240 px.",
        "fields": [
         {
          "label": "Zapnuto",
