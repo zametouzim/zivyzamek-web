@@ -294,6 +294,11 @@ def dopln(fields, cs, tr, l, p, cesta, stav, pref=''):
                     cil[i]['type'] = item.get('type')
                 dopln([dict(s, i18n=s.get('i18n', 'duplicate')) for s in sub or []],
                       item, cil[i], l, p, cesta, stav, '%s%s.%d.' % (pref, k, i))
+        elif w == 'object' and isinstance(v, dict):
+            if not isinstance(tr.get(k), dict):
+                tr[k] = {}
+            dopln([dict(s, i18n=s.get('i18n', 'duplicate')) for s in f.get('fields', [])],
+                  v, tr[k], l, p, cesta, stav, '%s%s.' % (pref, k))
         elif tr.get(k) in EMPTY:
             tr[k] = v
 
