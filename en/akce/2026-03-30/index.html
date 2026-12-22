@@ -156,7 +156,7 @@ main section[data-page]{padding-block:0 96px}
 
 /* hero */
 /* sváteční přání na úvodu */
-.pf{display:grid;grid-template-columns:7fr 5fr;margin-top:32px;background:var(--pf-bg,#7eb796);color:var(--pf-ink,#0b4a43)}
+.pf{display:grid;grid-template-columns:7fr 5fr;margin-top:24px;background:var(--pf-bg,#7eb796);color:var(--pf-ink,#0b4a43)}
 #pozdrav[hidden]{display:none}
 .pf figure{margin:0}.pf img{display:block;width:100%;height:auto}
 .pf-text{padding:40px;display:grid;gap:16px;align-content:center}
@@ -552,6 +552,8 @@ sup.zc{font-size:.68em;line-height:0;margin-left:1px}sup.zc a{color:var(--accent
 <!-- ÚVOD -->
 <script type="text/x-sekce">
 <section data-page="domu" hidden>
+  <!-- sváteční přání (PF apod.): obsah i data zobrazení v administraci, Úvodní stránka a archiv -->
+  <div class="wrap" id="pozdrav" hidden><div class="pf"></div></div>
   <div class="wrap hero">
     <div class="hero-grid">
       <span class="ink-v"></span><span class="ink-h"></span>
@@ -571,9 +573,6 @@ sup.zc{font-size:.68em;line-height:0;margin-left:1px}sup.zc a{color:var(--accent
       </figure>
     </div>
   </div>
-
-  <!-- sváteční přání (PF apod.): obsah i data zobrazení v administraci, Úvodní stránka a archiv -->
-  <div class="wrap" id="pozdrav" hidden><div class="pf"></div></div>
 
   <div class="wrap">
     <div class="block">
