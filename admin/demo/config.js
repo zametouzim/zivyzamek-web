@@ -629,6 +629,93 @@ window.DEMO_CONFIG={
        "required": true
       },
       {
+       "label": "Sváteční přání na úvodu (PF, Velikonoce…)",
+       "name": "pozdrav",
+       "widget": "object",
+       "collapsed": true,
+       "required": false,
+       "i18n": true,
+       "hint": "Pás s obrázkem a krátkým textem pod hlavní fotkou úvodní stránky. Ukáže se jen od data „Zobrazit od“ do „Zobrazit do“ (včetně) a pak sám zmizí. Příští rok stačí vyměnit obrázek, přepsat texty a data. Obrázek nejlépe na šířku, např. 1754 × 1240 px.",
+       "fields": [
+        {
+         "label": "Zapnuto",
+         "name": "zobrazit",
+         "widget": "boolean",
+         "default": true,
+         "required": false,
+         "hint": "Vypnutím pás skryjete hned, bez ohledu na data.",
+         "i18n": "duplicate"
+        },
+        {
+         "label": "Zobrazit od",
+         "name": "od",
+         "widget": "datetime",
+         "format": "YYYY-MM-DD",
+         "date_format": "D. M. YYYY",
+         "time_format": false,
+         "picker_utc": true,
+         "i18n": "duplicate"
+        },
+        {
+         "label": "Zobrazit do (včetně)",
+         "name": "do",
+         "widget": "datetime",
+         "format": "YYYY-MM-DD",
+         "date_format": "D. M. YYYY",
+         "time_format": false,
+         "picker_utc": true,
+         "i18n": "duplicate"
+        },
+        {
+         "label": "Obrázek (přáníčko)",
+         "name": "obrazek",
+         "widget": "image",
+         "media_folder": "/img/pozdravy",
+         "public_folder": "img/pozdravy",
+         "choose_url": false,
+         "i18n": "duplicate"
+        },
+        {
+         "label": "Barva pozadí pásu",
+         "name": "barva",
+         "widget": "color",
+         "required": false,
+         "default": "#7eb796",
+         "hint": "Nejlépe barva okraje obrázku, aby pás plynule navazoval. Barva textu se zvolí sama (tmavá nebo světlá).",
+         "i18n": "duplicate"
+        },
+        {
+         "label": "Popis obrázku pro nevidomé",
+         "name": "alt",
+         "widget": "string",
+         "i18n": true,
+         "required": true
+        },
+        {
+         "label": "Nadtitulek",
+         "name": "nadtitulek",
+         "widget": "string",
+         "i18n": true,
+         "required": false,
+         "hint": "Malý text nad nadpisem, např. PF 2027."
+        },
+        {
+         "label": "Nadpis",
+         "name": "nadpis",
+         "widget": "string",
+         "i18n": true,
+         "required": true
+        },
+        {
+         "label": "Text",
+         "name": "text",
+         "widget": "text",
+         "i18n": true,
+         "required": false
+        }
+       ]
+      },
+      {
        "label": "Plakáty sezón v archivu",
        "name": "roky",
        "widget": "list",

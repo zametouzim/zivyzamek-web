@@ -152,6 +152,15 @@ main section[data-page]{padding-block:0 96px}
 .page-head{padding-block:56px 40px;display:grid;gap:16px}
 
 /* hero */
+/* sváteční přání na úvodu */
+.pf{display:grid;grid-template-columns:7fr 5fr;margin-top:32px;background:var(--pf-bg,#7eb796);color:var(--pf-ink,#0b4a43)}
+#pozdrav[hidden]{display:none}
+.pf figure{margin:0}.pf img{display:block;width:100%;height:auto}
+.pf-text{padding:40px;display:grid;gap:16px;align-content:center}
+.pf-text .eyebrow{color:inherit;opacity:.85}
+.pf-text h2{font-size:clamp(28px,3vw,40px);line-height:1.1}
+.pf-text p{font-size:19px;line-height:1.55;margin:0}
+@media (max-width:860px){.pf{grid-template-columns:1fr}.pf-text{padding:24px}}
 .hero{padding-block:40px 0}
 .hero-grid{display:grid;grid-template-columns:5fr 7fr;align-items:stretch;position:relative}
 .hero-copy{background:var(--navy);color:var(--navy-ink);padding:40px;display:grid;gap:22px;align-content:end;position:relative}
@@ -559,6 +568,9 @@ sup.zc{font-size:.68em;line-height:0;margin-left:1px}sup.zc a{color:var(--accent
       </figure>
     </div>
   </div>
+
+  <!-- sváteční přání (PF apod.): obsah i data zobrazení v administraci, Úvodní stránka a archiv -->
+  <div class="wrap" id="pozdrav" hidden><div class="pf"></div></div>
 
   <div class="wrap">
     <div class="block">
@@ -1169,7 +1181,7 @@ sup.zc{font-size:.68em;line-height:0;margin-left:1px}sup.zc a{color:var(--accent
 <div class="lb" id="lb" hidden><img alt=""><button class="x" aria-label="Zavřít">×</button><button class="pv" aria-label="Předchozí">‹</button><button class="nx" aria-label="Další">›</button></div>
 <script src="data/i18n.js?v=98965454"></script>
 <script src="data/akce.js?v=109c7675"></script>
-<script src="data/web.js?v=c46b33a4"></script>
+<script src="data/web.js?v=a23ec274"></script>
 <script>
 // Náhled konceptu z administrace (?nahled=…, viz tools/nahled.py): data konceptu přepíší zveřejněná
 (function(){var n=(location.search.match(/[?&]nahled=([a-z0-9-]{1,80})(?:&|$)/)||[])[1];if(!n)return;window.NAHLED=n;
@@ -1206,7 +1218,7 @@ document.addEventListener('DOMContentLoaded',function(){var b=document.createEle
   var L=(window.L10N||{})[window.LANG];
   if(L){
     if(L.akce&&window.AKCE)window.AKCE=window.AKCE.map(function(a){var t=L.akce[a.id];return t?Object.assign({},a,t):a});
-    if(L.web&&window.WEB){var W=Object.assign({},window.WEB);['navsteva','suvenyry','zahrada','partneri','stranky'].forEach(function(k){if(L.web[k])W[k]=L.web[k]});window.WEB=W;if(L.web.hero)window.HERO=L.web.hero;}
+    if(L.web&&window.WEB){var W=Object.assign({},window.WEB);['navsteva','suvenyry','zahrada','partneri','stranky','pozdrav'].forEach(function(k){if(L.web[k])W[k]=L.web[k]});window.WEB=W;if(L.web.hero)window.HERO=L.web.hero;}
   }
   var D=(window.I18N||{})[window.LANG];
   window.T=function(s){return D&&D.js&&D.js[s]||s};
@@ -1597,6 +1609,18 @@ function cas(w){var g=esc(w).split(/\s*[,;]\s*/).filter(Boolean).map(function(x)
   var ZA=WEB.zahrada, gs=document.getElementById('gSteps'), gp=document.getElementById('gPhotos');
   if(ZA&&gs&&ZA.kroky&&ZA.kroky.length)gs.innerHTML=ZA.kroky.map(function(k){var c={'hotovo':'done','probíhá':'now'}[k.stav];return '<li'+(c?' class="'+c+'"':'')+'><span class="m"></span><span class="when">'+esc(k.kdy||'')+'</span><span>'+esc(k.co||'')+'</span></li>'}).join('');
   if(ZA&&gp&&ZA.fotky&&ZA.fotky.length)gp.innerHTML=ZA.fotky.map(function(f){return '<figure class="p-c3"><div class="r"><img src="'+esc(f.src)+'" alt="'+esc(f.popis||f.popisek||'')+'" loading="lazy"></div>'+(f.popisek?'<figcaption>'+esc(f.popisek)+'</figcaption>':'')+'</figure>'}).join('');
+
+  // sváteční přání na úvodu: jen od–do (včetně, podle data návštěvníka)
+  var PZ=WEB.pozdrav, pzw=document.getElementById('pozdrav'), pz=pzw&&pzw.firstElementChild;
+  if(PZ&&pz&&PZ.zobrazit!==false&&PZ.obrazek&&PZ.od&&PZ.do){
+    var dn=new Date(), dnes=dn.getFullYear()+'-'+('0'+(dn.getMonth()+1)).slice(-2)+'-'+('0'+dn.getDate()).slice(-2);
+    if(dnes>=PZ.od&&dnes<=PZ.do){
+      var bg=/^#[0-9a-f]{6}$/i.test(PZ.barva||'')?PZ.barva:'#7eb796', rgb=[1,3,5].map(function(i){return parseInt(bg.substr(i,2),16)});
+      pz.style.setProperty('--pf-bg',bg);pz.style.setProperty('--pf-ink',(rgb[0]*299+rgb[1]*587+rgb[2]*114)/1000>140?'#0b2f2b':'#fbf7ee');
+      pz.innerHTML='<figure><img src="'+esc(PZ.obrazek)+'" alt="'+esc(PZ.alt||'')+'"></figure><div class="pf-text">'+(PZ.nadtitulek?'<span class="eyebrow">'+esc(PZ.nadtitulek)+'</span>':'')+'<h2>'+esc(PZ.nadpis||'')+'</h2>'+(PZ.text?String(PZ.text).split(/\n+/).map(function(t){return t.trim()?'<p>'+esc(t)+'</p>':''}).join(''):'')+'</div>';
+      pzw.hidden=false;
+    }
+  }
 
   var PA=WEB.partneri, pb=document.getElementById('partnersBox');
   if(PA&&PA.length&&pb){

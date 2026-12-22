@@ -278,6 +278,17 @@ window.WEB={
    "popis": "grafika a plakáty"
   }
  ],
+ "pozdrav": {
+  "zobrazit": true,
+  "od": "2026-12-22",
+  "do": "2026-12-31",
+  "obrazek": "img/pozdravy/pf-2027.jpg",
+  "barva": "#7eb796",
+  "alt": "Novoroční přání PF 2027 spolku Živý zámek Toužim: vánoční stromek z barevných čtverců s hvězdami",
+  "nadtitulek": "",
+  "nadpis": "Krásné svátky a šťastný nový rok",
+  "text": "Děkujeme všem, kdo s námi letos zámek oživovali, přišli na akci, přiložili ruku k dílu nebo nás podpořili. Těšíme se na vás v roce 2027."
+ },
  "stranky": []
 };
 window.L10N={
@@ -1225,6 +1236,17 @@ window.L10N={
      "cap": "Evening by the fire after the Discover & Help work party, 26 September 2026"
     }
    ],
+   "pozdrav": {
+    "zobrazit": true,
+    "od": "2026-12-22",
+    "do": "2026-12-31",
+    "obrazek": "img/pozdravy/pf-2027.jpg",
+    "barva": "#7eb796",
+    "alt": "Živý zámek Toužim's New Year greeting PF 2027: a Christmas tree made of coloured squares with stars",
+    "nadtitulek": "",
+    "nadpis": "Happy holidays and a happy New Year",
+    "text": "Thank you to everyone who helped bring the castle to life with us this year, came to an event, lent a hand or supported us. We look forward to seeing you in 2027."
+   },
    "stranky": []
   }
  },
@@ -2172,6 +2194,17 @@ window.L10N={
      "cap": "Abend am Feuer nach dem Arbeitseinsatz Entdecke & hilf, 26. 9. 2026"
     }
    ],
+   "pozdrav": {
+    "zobrazit": true,
+    "od": "2026-12-22",
+    "do": "2026-12-31",
+    "obrazek": "img/pozdravy/pf-2027.jpg",
+    "barva": "#7eb796",
+    "alt": "Neujahrsgruß PF 2027 des Vereins Živý zámek Toužim: ein Weihnachtsbaum aus bunten Quadraten mit Sternen",
+    "nadtitulek": "",
+    "nadpis": "Frohe Feiertage und ein gutes neues Jahr",
+    "text": "Danke an alle, die in diesem Jahr mit uns das Schloss belebt haben, zu einer Veranstaltung gekommen sind, mit angepackt oder uns unterstützt haben. Wir freuen uns auf Sie im Jahr 2027."
+   },
    "stranky": []
   }
  }

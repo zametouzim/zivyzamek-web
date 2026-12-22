@@ -5077,6 +5077,27 @@
 "c049b875782a": "Weihnachtstreffen im Schloss, 14. 12. 2024"
 }
 },
+"content/web/uvod.json|de|pozdrav.alt": {
+"cs": "93bd63c1d8b3",
+"out": "abfeea9cc79c",
+"radky": {
+"93bd63c1d8b3": "Neujahrsgruß PF 2027 des Vereins Živý zámek Toužim: ein Weihnachtsbaum aus bunten Quadraten mit Sternen"
+}
+},
+"content/web/uvod.json|de|pozdrav.nadpis": {
+"cs": "686370ef8a82",
+"out": "d9c217b5350e",
+"radky": {
+"686370ef8a82": "Frohe Feiertage und ein gutes neues Jahr"
+}
+},
+"content/web/uvod.json|de|pozdrav.text": {
+"cs": "3eb79afda36a",
+"out": "bcc7008517c9",
+"radky": {
+"3eb79afda36a": "Danke an alle, die in diesem Jahr mit uns das Schloss belebt haben, zu einer Veranstaltung gekommen sind, mit angepackt oder uns unterstützt haben. Wir freuen uns auf Sie im Jahr 2027."
+}
+},
 "content/web/uvod.json|en|hero.0.alt": {
 "cs": "bcdddc10ca1f",
 "out": "49cfc4abbdd5",
@@ -5257,6 +5278,27 @@
 "out": "c172c3cc408b",
 "radky": {
 "c049b875782a": "Christmas gathering at the castle, 14 Dec 2024"
+}
+},
+"content/web/uvod.json|en|pozdrav.alt": {
+"cs": "93bd63c1d8b3",
+"out": "ab6932e665ab",
+"radky": {
+"93bd63c1d8b3": "Živý zámek Toužim's New Year greeting PF 2027: a Christmas tree made of coloured squares with stars"
+}
+},
+"content/web/uvod.json|en|pozdrav.nadpis": {
+"cs": "686370ef8a82",
+"out": "f99103b4c36d",
+"radky": {
+"686370ef8a82": "Happy holidays and a happy New Year"
+}
+},
+"content/web/uvod.json|en|pozdrav.text": {
+"cs": "3eb79afda36a",
+"out": "6ef825bccd19",
+"radky": {
+"3eb79afda36a": "Thank you to everyone who helped bring the castle to life with us this year, came to an event, lent a hand or supported us. We look forward to seeing you in 2027."
 }
 },
 "content/web/zahrada.json|de|fotky.0.popis": {
