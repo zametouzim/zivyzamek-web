@@ -759,7 +759,8 @@
        ]
       },
       {
-       "label": "Plakáty sezón v archivu",
+       "label": "Plakáty sezón (nová sezóna i archiv)",
+       "hint": "Novou sezónu přidáte tlačítkem Přidat: rok (např. 2027) a plakát. Plakát nejnovější sezóny se hned ukáže nahoře v programu a rok v nadpisech programu se přepne sám. Starší plakáty zůstávají v archivu akcí.",
        "name": "roky",
        "widget": "list",
        "summary": "{{fields.rok}}",

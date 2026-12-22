@@ -1,5 +1,7 @@
 {
  "html": {
+  "Odebírat program v kalendáři": "Subscribe to the programme in your calendar",
+  "Akce se vám samy objeví v kalendáři v mobilu nebo počítači a budou se aktualizovat.": "Events will appear in the calendar on your phone or computer by themselves and stay up to date.",
   "Přihlásit se k odběru": "Sign up",
   "Novinky e-mailem": "News by e-mail",
   "Odebírat novinky": "Subscribe to news",
@@ -720,6 +722,9 @@
   "Fotka": "Photo"
  },
  "js": {
+  "Sezóna {rok}": "{rok} season",
+  "Celý program {rok} →": "Full {rok} programme →",
+  "Přidat do kalendáře": "Add to calendar",
   "Vyplňte prosím platný e-mail.": "Please enter a valid e-mail address.",
   "Tato adresa už novinky odebírá.": "This address is already subscribed.",
   "Děkujeme. Poslali jsme vám e-mail s odkazem, kterým odběr potvrdíte.": "Thank you. We have sent you an e-mail with a link to confirm your subscription.",

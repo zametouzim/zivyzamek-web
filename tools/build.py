@@ -342,6 +342,81 @@ def heic():
                     f.write(text)
 
 
+KAL_WEB = 'https://www.zivyzamektouzim.cz/'
+KAL_TEXT = {
+    'cs': {'misto': 'Zámek Toužim, náměstí Jiřího z Poděbrad 1, 364 01 Toužim', 'vstupne': 'Vstupné', 'vice': 'Více na', 'nazev': 'Živý zámek Toužim: akce na zámku'},
+    'en': {'misto': 'Toužim Castle, náměstí Jiřího z Poděbrad 1, 364 01 Toužim, Czech Republic', 'vstupne': 'Admission', 'vice': 'More at', 'nazev': 'Živý zámek Toužim: events at the castle'},
+    'de': {'misto': 'Schloss Toužim, náměstí Jiřího z Poděbrad 1, 364 01 Toužim, Tschechien', 'vstupne': 'Eintritt', 'vice': 'Mehr unter', 'nazev': 'Živý zámek Toužim: Veranstaltungen im Schloss'},
+}
+KAL_TZ = ['BEGIN:VTIMEZONE', 'TZID:Europe/Prague',
+          'BEGIN:DAYLIGHT', 'TZOFFSETFROM:+0100', 'TZOFFSETTO:+0200', 'TZNAME:CEST', 'DTSTART:19700329T020000', 'RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU', 'END:DAYLIGHT',
+          'BEGIN:STANDARD', 'TZOFFSETFROM:+0200', 'TZOFFSETTO:+0100', 'TZNAME:CET', 'DTSTART:19701025T030000', 'RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU', 'END:STANDARD',
+          'END:VTIMEZONE']
+
+
+def kalendar(items, tr):
+    """Akce do kalendáře v mobilu: kalendar/<id>.ics u budoucích akcí (+ en/, de/) a odběr všech akcí kalendar/akce.ics.
+    Čas se bere z pole „Kdy“ (např. „sobota · 14:30–17:00“); bez času je akce celodenní."""
+    import datetime
+    dnes = datetime.date.today()
+    def esc(t):
+        return str(t).replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\r', '').replace('\n', '\\n')
+    def fold(line):
+        b, out = line.encode('utf-8'), []
+        while len(b) > 74:
+            i = 74
+            while (b[i] & 0xC0) == 0x80:
+                i -= 1
+            out.append(b[:i].decode('utf-8'))
+            b = b' ' + b[i:]
+        out.append(b.decode('utf-8'))
+        return '\r\n'.join(out)
+    def udalost(a, l):
+        t = dict(a, **{k: v for k, v in (tr.get(l, {}).get('akce', {}).get(a['id']) or {}).items() if k in ('title', 'short')}) if l != 'cs' else a
+        T = KAL_TEXT[l]
+        d0 = datetime.date.fromisoformat(a['date'])
+        d1 = datetime.date.fromisoformat(a['end']) if a.get('end') else d0
+        m = re.search(r'(\d{1,2})[:.](\d{2})(?:\s*[–-]\s*(\d{1,2})[:.](\d{2}))?', a.get('when') or '')
+        r = ['BEGIN:VEVENT', 'UID:%s@zivyzamektouzim.cz' % a['id'], 'DTSTAMP:%sT000000Z' % d0.strftime('%Y%m%d')]
+        if m and d0 == d1:
+            h1, m1 = int(m.group(1)), int(m.group(2))
+            r.append('DTSTART;TZID=Europe/Prague:%sT%02d%02d00' % (d0.strftime('%Y%m%d'), h1, m1))
+            if m.group(3):
+                r.append('DTEND;TZID=Europe/Prague:%sT%02d%s00' % (d0.strftime('%Y%m%d'), int(m.group(3)), m.group(4)))
+            else:  # jen začátek: v kalendáři na 2 hodiny
+                e = datetime.datetime(d0.year, d0.month, d0.day, h1, m1) + datetime.timedelta(hours=2)
+                r.append('DTEND;TZID=Europe/Prague:%s' % e.strftime('%Y%m%dT%H%M00'))
+        else:
+            r.append('DTSTART;VALUE=DATE:%s' % d0.strftime('%Y%m%d'))
+            r.append('DTEND;VALUE=DATE:%s' % (d1 + datetime.timedelta(days=1)).strftime('%Y%m%d'))
+        url = KAL_WEB + ('' if l == 'cs' else l + '/') + 'akce/%s/' % a['id']
+        popis = [t.get('short') or '']
+        if a.get('vstupne'):
+            popis.append('%s: %s' % (T['vstupne'], a['vstupne'] + (' (%s Kč)' % a['vstupne_castka'] if a.get('vstupne_castka') else '')))
+        popis.append('%s %s' % (T['vice'], url))
+        r += ['SUMMARY:' + esc(t['title']), 'LOCATION:' + esc(T['misto']), 'DESCRIPTION:' + esc('\n'.join(x for x in popis if x)), 'URL:' + url, 'END:VEVENT']
+        return r
+    def zapis(path, udalosti, l):
+        lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Zivy zamek Touzim//Akce//CS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+                 'X-WR-CALNAME:' + esc(KAL_TEXT[l]['nazev']), 'X-WR-TIMEZONE:Europe/Prague', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H'] + KAL_TZ
+        for u in udalosti:
+            lines += u
+        lines.append('END:VCALENDAR')
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w', encoding='utf-8', newline='') as f:
+            f.write('\r\n'.join(fold(x) for x in lines) + '\r\n')
+    import shutil
+    shutil.rmtree('kalendar', ignore_errors=True)
+    verejne = [a for a in items if not a.get('skryta')]
+    budouci = [a for a in verejne if (a.get('end') or a['date']) >= dnes.isoformat()]
+    odber = [a for a in verejne if (a.get('end') or a['date']) >= (dnes - datetime.timedelta(days=90)).isoformat()]
+    for l in ('cs',) + LANGS:
+        slozka = 'kalendar' if l == 'cs' else 'kalendar/' + l
+        for a in budouci:
+            zapis('%s/%s.ics' % (slozka, a['id']), [udalost(a, l)], l)
+        zapis('%s/akce.ics' % slozka, [udalost(a, l) for a in odber], l)
+
+
 def main():
     heic()
     tr = {l: {} for l in LANGS}
@@ -390,6 +465,7 @@ def main():
         f.write('// Generováno z content/web/ (tools/build.py). Neupravovat ručně.\n')
         f.write('window.WEB=%s;\n' % json.dumps(web, ensure_ascii=False, indent=1))
         f.write('window.L10N=%s;\n' % json.dumps(tr, ensure_ascii=False, indent=1))
+    kalendar(items, tr)
     demo()
     stamp()
     import adresy  # skutečné adresy stránek, mapa webu a strukturovaná data (tools/adresy.py)
